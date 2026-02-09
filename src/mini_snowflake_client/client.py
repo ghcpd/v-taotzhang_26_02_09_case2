@@ -12,6 +12,6 @@ class SnowflakeClient:
     config: SnowflakeConfig
 
     def open(self) -> Any:
-        # BUG: This always requires password and provides no authenticator support.
-        # BUG: Missing password currently crashes from deep inside the connector.
+        self.config.validate()
+        # Now supports SSO with authenticator and optional password
         return connect(**self.config.to_connector_kwargs())

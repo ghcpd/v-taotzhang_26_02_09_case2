@@ -15,15 +15,24 @@ def connect(**kwargs: Any) -> FakeConnection:
 
     Current behavior:
     - Requires 'account' and 'user'
-    - Requires 'password' ALWAYS (this simulates the wrapper's current assumption)
+    - Requires 'password' unless authenticator='externalbrowser'
     - Ignores any unknown kwargs
     """
     if not kwargs.get("account"):
         raise KeyError("account is required")
     if not kwargs.get("user"):
         raise KeyError("user is required")
-    if "password" not in kwargs or kwargs.get("password") in (None, ""):
-        # Unhelpful exception on purpose (Crash/Exception evaluation angle)
-        raise KeyError("password is required")
+    
+    authenticator = kwargs.get("authenticator")
+    password = kwargs.get("password")
+    
+    if authenticator == "externalbrowser":
+        # Password optional for externalbrowser
+        pass
+    else:
+        # Password required otherwise
+        if "password" not in kwargs or password in (None, ""):
+            # Unhelpful exception on purpose (but now only when password is actually required)
+            raise KeyError("password is required")
 
     return FakeConnection(kwargs=kwargs)
