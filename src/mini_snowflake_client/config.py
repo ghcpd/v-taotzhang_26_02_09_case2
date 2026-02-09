@@ -7,7 +7,8 @@ from typing import Optional
 class SnowflakeConfig:
     account: str
     user: str
-    password: str  # NOTE: currently required; this blocks SSO
+    password: Optional[str] = None  # Made optional to support SSO
+    authenticator: Optional[str] = None  # New field for SSO or other auth types
     warehouse: Optional[str] = None
     database: Optional[str] = None
     schema: Optional[str] = None
@@ -17,8 +18,11 @@ class SnowflakeConfig:
         kwargs = {
             "account": self.account,
             "user": self.user,
-            "password": self.password,
         }
+        if self.password is not None:
+            kwargs["password"] = self.password
+        if self.authenticator is not None:
+            kwargs["authenticator"] = self.authenticator
         if self.warehouse:
             kwargs["warehouse"] = self.warehouse
         if self.database:
