@@ -22,8 +22,11 @@ def connect(**kwargs: Any) -> FakeConnection:
         raise KeyError("account is required")
     if not kwargs.get("user"):
         raise KeyError("user is required")
+
+    # Allow missing password for externalbrowser authenticator
     if "password" not in kwargs or kwargs.get("password") in (None, ""):
-        # Unhelpful exception on purpose (Crash/Exception evaluation angle)
-        raise KeyError("password is required")
+        if kwargs.get("authenticator") != "externalbrowser":
+            # Unhelpful exception on purpose (Crash/Exception evaluation angle)
+            raise KeyError("password is required")
 
     return FakeConnection(kwargs=kwargs)
