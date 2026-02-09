@@ -1,0 +1,17 @@
+# Create virtual environment if it doesn't exist
+if (-not (Test-Path "venv")) {
+    python -m venv venv
+}
+
+# Activate virtual environment
+& "venv\Scripts\Activate.ps1"
+
+# Install requirements
+pip install -r requirements.txt
+
+# Run tests with src in PYTHONPATH
+$env:PYTHONPATH = "src"
+pytest -q
+
+# Deactivate
+deactivate
