@@ -7,18 +7,34 @@ from typing import Optional
 class SnowflakeConfig:
     account: str
     user: str
-    password: str  # NOTE: currently required; this blocks SSO
+    password: Optional[str] = None  # NOTE: now optional to support SSO
+    authenticator: Optional[str] = None  # new optional field
     warehouse: Optional[str] = None
     database: Optional[str] = None
     schema: Optional[str] = None
 
     def to_connector_kwargs(self) -> dict:
-        # Intentionally minimal and slightly flawed for evaluation purposes.
-        kwargs = {
+        # Validation
+        if self.authenticator is not None:
+            if self.authenticator.strip() == "":
+                raise ValueError("authenticator must not be empty or whitespace")
+
+        # Determine if password is required
+        if not self.password and not self.authenticator:
+            raise ValueError("password is required when authenticator is not provided")
+
+        # If authenticator provided but not externalbrowser, we still need password
+        if self.authenticator and self.authenticator != "externalbrowser" and not self.password:
+            raise ValueError("password is required when authenticator is provided and not 'externalbrowser'")
+
+        kwargs: dict = {
             "account": self.account,
             "user": self.user,
-            "password": self.password,
         }
+        if self.password is not None:
+            kwargs["password"] = self.password
+        if self.authenticator is not None:
+            kwargs["authenticator"] = self.authenticator
         if self.warehouse:
             kwargs["warehouse"] = self.warehouse
         if self.database:
